@@ -40,32 +40,43 @@ export function getDatabaseName(organizationName, organizationId) {
 }
 
 /**
+ * Get pool options with optional overrides
+ */
+function getPoolOptions(extra = {}) {
+  const base = {
+    host: config.db.host,
+    port: config.db.port,
+    user: config.db.user,
+    password: config.db.password,
+    waitForConnections: true,
+    connectionLimit: config.db.connectionLimit,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0,
+    ...extra,
+  };
+  if (config.db.ssl) {
+    base.ssl = { rejectUnauthorized: false };
+  }
+  return base;
+}
+
+/**
  * Create MySQL connection pool
  * @returns {Promise<mysql.Pool>} Connection pool
  */
 export async function connectDB() {
   if (!pool) {
     try {
-      pool = mysql.createPool({
-        host: config.db.host,
-        port: config.db.port,
-        user: config.db.user,
-        password: config.db.password,
-        waitForConnections: true,
-        connectionLimit: config.db.connectionLimit,
-        queueLimit: 0,
-        enableKeepAlive: true,
-        keepAliveInitialDelay: 0,
-      });
+      pool = mysql.createPool(getPoolOptions());
 
       const connection = await pool.getConnection();
       await connection.ping();
       connection.release();
-
-      console.log('✅ MySQL connection pool created successfully');
+      console.log('DB connected');
       return pool;
     } catch (error) {
-      console.error('❌ Failed to connect to MySQL:', error);
+      console.error('MySQL connection failed:', error.message);
       throw error;
     }
   }
@@ -89,15 +100,7 @@ export async function getDB(organizationId = null, organizationName = null) {
     return dbCache.get(dbName);
   }
 
-  const tempPool = mysql.createPool({
-    host: config.db.host,
-    port: config.db.port,
-    user: config.db.user,
-    password: config.db.password,
-    waitForConnections: true,
-    connectionLimit: 1,
-    queueLimit: 0,
-  });
+  const tempPool = mysql.createPool(getPoolOptions({ connectionLimit: 1 }));
 
   const tempConnection = await tempPool.getConnection();
   try {
@@ -108,10 +111,8 @@ export async function getDB(organizationId = null, organizationName = null) {
 
     if (databases.length === 0 && dbName) {
       if (organizationId === 'superadmin') {
-        console.log(`Creating database: ${dbName}`);
         await tempConnection.execute(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
       } else {
-        console.warn(`Database ${dbName} does not exist for organizationId ${organizationId}`);
         throw new Error(`Database ${dbName} does not exist. Please initialize the organization first.`);
       }
     }
@@ -120,18 +121,7 @@ export async function getDB(organizationId = null, organizationName = null) {
     await tempPool.end();
   }
 
-  const dbPool = mysql.createPool({
-    host: config.db.host,
-    port: config.db.port,
-    user: config.db.user,
-    password: config.db.password,
-    database: dbName,
-    waitForConnections: true,
-    connectionLimit: config.db.connectionLimit,
-    queueLimit: 0,
-    enableKeepAlive: true,
-    keepAliveInitialDelay: 0,
-  });
+  const dbPool = mysql.createPool(getPoolOptions({ database: dbName }));
 
   dbCache.set(dbName, dbPool);
   return dbPool;
@@ -153,15 +143,7 @@ export async function getDBByTenantId(tenantId) {
     return dbCache.get(dbName);
   }
 
-  const tempPool = mysql.createPool({
-    host: config.db.host,
-    port: config.db.port,
-    user: config.db.user,
-    password: config.db.password,
-    waitForConnections: true,
-    connectionLimit: 1,
-    queueLimit: 0,
-  });
+  const tempPool = mysql.createPool(getPoolOptions({ connectionLimit: 1 }));
 
   const tempConnection = await tempPool.getConnection();
   try {
@@ -178,18 +160,7 @@ export async function getDBByTenantId(tenantId) {
     await tempPool.end();
   }
 
-  const dbPool = mysql.createPool({
-    host: config.db.host,
-    port: config.db.port,
-    user: config.db.user,
-    password: config.db.password,
-    database: dbName,
-    waitForConnections: true,
-    connectionLimit: config.db.connectionLimit,
-    queueLimit: 0,
-    enableKeepAlive: true,
-    keepAliveInitialDelay: 0,
-  });
+  const dbPool = mysql.createPool(getPoolOptions({ database: dbName }));
 
   dbCache.set(dbName, dbPool);
   return dbPool;

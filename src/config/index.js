@@ -26,6 +26,7 @@ export const config = {
     password: process.env.DB_PASSWORD || 'root',
     database: process.env.DB_NAME || 'AuthDb',
     connectionLimit: parseInt(process.env.DB_CONNECTION_LIMIT || '10', 10),
+    ssl: process.env.DB_SSL === 'true' || process.env.DB_SSL === '1',
   },
   
   // MongoDB
@@ -45,13 +46,6 @@ export const config = {
     accessTokenExpires: parseInt(process.env.ACCESS_TOKEN_EXPIRES || '3600', 10), // Default: 1 hour (configurable via ACCESS_TOKEN_EXPIRES env var)
     refreshTokenExpires: parseInt(process.env.REFRESH_TOKEN_EXPIRES || '604800', 10), // 7 days
   },
-  
-  // Debug: Log JWT config on startup
-  _debug: (() => {
-    const expiresIn = parseInt(process.env.ACCESS_TOKEN_EXPIRES || '3600', 10);
-    console.log(`[Config] Access token expiration: ${expiresIn} seconds (${expiresIn / 60} minutes)`);
-    return true;
-  })(),
   
   // Cookies
   cookie: {

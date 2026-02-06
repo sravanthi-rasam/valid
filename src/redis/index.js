@@ -41,12 +41,12 @@ export async function getRedisClient() {
       if (!errorLogged) {
         errorLogged = true;
         connectionFailed = true;
-        console.warn('⚠️  Redis not available, continuing without Redis cache');
+        console.warn('Redis not available');
       }
     });
 
     redisClient.on('connect', () => {
-      console.log('✅ Redis connected');
+      console.log('Redis connected');
       connectionFailed = false;
       errorLogged = false;
     });
@@ -60,7 +60,7 @@ export async function getRedisClient() {
     if (!errorLogged) {
       errorLogged = true;
       connectionFailed = true;
-      console.warn('⚠️  Redis connection failed, continuing without Redis cache');
+      console.warn('Redis connection failed');
     }
     redisClient = null;
     return null;

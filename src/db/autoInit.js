@@ -947,23 +947,79 @@ export async function autoInitializeDatabases() {
     console.log(`   TenantId: ${superAdminOrgId}`);
     console.log(`   Role: SUPER_ADMIN`);
     
-    // Candidates table and candidatelogin table are created in superadmin database
-    // No separate candidate database needed
+    // Candidate tables (for candidate portal) in superadmin database
+    console.log('📋 Creating candidate tables...');
+    const connection = await superAdminPool.getConnection();
+    try {
+      await connection.execute(`
+        CREATE TABLE IF NOT EXISTS candidates (
+          id VARCHAR(36) PRIMARY KEY,
+          candidate_code VARCHAR(20) UNIQUE,
+          name VARCHAR(255),
+          email VARCHAR(255),
+          phone_number VARCHAR(50),
+          mobile VARCHAR(50),
+          vendor_id VARCHAR(36),
+          client_id VARCHAR(36),
+          status VARCHAR(50) DEFAULT 'active',
+          notes TEXT,
+          is_registered BOOLEAN DEFAULT FALSE,
+          otp VARCHAR(6),
+          otp_expires_at DATETIME,
+          college_name VARCHAR(255),
+          education VARCHAR(255),
+          address TEXT,
+          digital_cv VARCHAR(255),
+          verification_status VARCHAR(50) DEFAULT 'not_submitted',
+          is_deleted BOOLEAN DEFAULT FALSE,
+          deleted_at DATETIME NULL,
+          last_login DATETIME NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          UNIQUE KEY unique_email (email),
+          INDEX idx_candidate_code (candidate_code),
+          INDEX idx_is_registered (is_registered),
+          INDEX idx_otp (otp),
+          INDEX idx_verification_status (verification_status),
+          INDEX idx_is_deleted (is_deleted),
+          INDEX idx_vendor_id (vendor_id),
+          INDEX idx_client_id (client_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      await connection.execute(`
+        CREATE TABLE IF NOT EXISTS candidatelogin (
+          id VARCHAR(36) PRIMARY KEY,
+          candidate_id VARCHAR(36) NOT NULL,
+          email VARCHAR(255) NOT NULL,
+          password_hash VARCHAR(255) NOT NULL,
+          status VARCHAR(50) DEFAULT 'active',
+          token_version INT DEFAULT 1,
+          failed_login_attempts INT DEFAULT 0,
+          locked_until DATETIME NULL,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+          updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          FOREIGN KEY (candidate_id) REFERENCES candidates(id) ON DELETE CASCADE,
+          UNIQUE KEY unique_email (email),
+          UNIQUE KEY unique_candidate_id (candidate_id),
+          INDEX idx_email (email),
+          INDEX idx_candidate_id (candidate_id),
+          INDEX idx_status (status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+      `);
+      console.log('✅ Candidate tables (candidates, candidatelogin) ready');
+    } finally {
+      connection.release();
+    }
     
     console.log('');
     console.log('✅ ========================================');
     console.log('✅ Database initialization complete!');
     console.log('✅ ========================================');
-    console.log('✅ All tables dropped and recreated');
+    console.log('✅ Superadmin + Candidate service:');
     console.log('✅ Permissions seeded (43 permissions)');
-    console.log('✅ Roles created:');
-    console.log('   - SUPER_ADMIN (all permissions)');
-    console.log('   - ADMIN (all permissions)');
-    console.log('✅ User created:');
-    console.log('   - Email: superadmin@exe.in');
-    console.log('   - Password: Admin@123');
-    console.log('   - TenantId: superadmin');
-    console.log('   - Role: SUPER_ADMIN');
+    console.log('✅ Roles created: SUPER_ADMIN, ADMIN');
+    console.log('✅ SuperAdmin user: superadmin@exe.in / Admin@123');
+    console.log('✅ Candidate tables: candidates, candidatelogin');
     console.log('✅ ========================================');
     
   } catch (error) {

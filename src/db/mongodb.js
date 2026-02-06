@@ -13,62 +13,40 @@ export async function connectMongoDB() {
     return client;
   }
 
-  // Read from environment variable first, then config
-  // Support both MONGODB_URI and MONGODB_URL (common variations)
   const mongoUrl = process.env.MONGODB_URI || process.env.MONGODB_URL || config.mongodb.uri;
-  const dbName = process.env.MONGODB_DB_NAME || config.mongodb.dbName;
-
-  // Debug: Log what we're trying to connect to
-  console.log('[MongoDB] Attempting connection...');
-  console.log('[MongoDB] MONGODB_URI from env:', process.env.MONGODB_URI ? 'SET' : 'NOT SET');
-  console.log('[MongoDB] MONGODB_URL from env:', process.env.MONGODB_URL ? 'SET' : 'NOT SET');
-  console.log('[MongoDB] Using URI:', mongoUrl ? (mongoUrl.length > 30 ? mongoUrl.substring(0, 30) + '...' : mongoUrl) : 'NONE');
-  console.log('[MongoDB] Database name:', dbName);
-
   if (!mongoUrl) {
-    console.error('❌ MONGODB_URI not set in .env file or config');
+    console.error('MongoDB: MONGODB_URI or MONGODB_URL required in .env');
     return null;
   }
 
   try {
     const newClient = new MongoClient(mongoUrl, {
-      serverSelectionTimeoutMS: 5000, // Timeout after 5 seconds
-      connectTimeoutMS: 5000, // Connection timeout 5 seconds
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
       socketTimeoutMS: 45000,
       retryWrites: true,
       retryReads: true,
     });
 
-    console.log('[MongoDB] Connecting...');
-    // Connect with timeout
     await Promise.race([
       newClient.connect(),
-      new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Connection timeout after 5 seconds')), 5000)
-      )
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Connection timeout')), 5000)
+      ),
     ]);
-    
-    console.log('[MongoDB] Connection opened, verifying with ping...');
-    // Verify connection actually works by pinging
+
     await Promise.race([
       newClient.db('admin').admin().ping(),
-      new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Ping timeout after 2 seconds')), 2000)
-      )
+      new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('Ping timeout')), 2000)
+      ),
     ]);
-    
-    // Only set client after successful connection and ping
+
     client = newClient;
-    console.log(`✅ Connected to MongoDB: ${dbName}`);
+    console.log('MongoDB connected');
     return client;
   } catch (error) {
-    // Log the actual error for debugging
-    console.error('❌ MongoDB connection error:', error.message);
-    console.error('❌ Error details:', {
-      name: error.name,
-      code: error.code,
-      message: error.message
-    });
+    console.error('MongoDB connection failed:', error.message);
     client = null;
     return null;
   }
@@ -99,8 +77,7 @@ export async function getMongoDB(organizationId = null) {
       )
     ]);
   } catch (error) {
-    // Topology is closed or connection lost, try to reconnect
-    console.warn('⚠️  MongoDB connection lost, attempting to reconnect...');
+    console.warn('MongoDB connection lost, reconnecting...');
     client = null; // Reset client
     await connectMongoDB();
     
@@ -152,7 +129,6 @@ export async function closeMongoDB() {
     await client.close();
     client = null;
     dbCache.clear();
-    console.log('MongoDB connection closed');
   }
 }
 
