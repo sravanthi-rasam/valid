@@ -3,9 +3,9 @@
  * API Endpoint: https://api.zeptomail.com/v1.1/email
  */
 
-const ZEPTOMAIL_API_URL = 'https://api.zeptomail.com/v1.1/email';
-const ZEPTOMAIL_API_KEY = 'wSsVR61w/Bf1XPt9njesI+1ung5QVAilExx5ilv07CT6GPuX9cdokkzNUAfyGPIdE2dsQTQbp7J6zhkE22AH3Nt7yFoDWSiF9mqRe1U4J3x17qnvhDzOWWpemxqAJYsOwgRonWVmEsgm+g==';
-const FROM_EMAIL = 'noreply@validprofile.com';
+const ZEPTOMAIL_API_URL = process.env.ZEPTOMAIL_API_URL || 'https://api.zeptomail.com/v1.1/email';
+const ZEPTOMAIL_API_KEY = process.env.ZEPTOMAIL_API_KEY;
+const FROM_EMAIL = process.env.ZEPTOMAIL_FROM_EMAIL || 'noreply@validprofile.com';
 const FROM_NAME = 'ValidProfile';
 
 /**
@@ -41,6 +41,22 @@ export async function sendOTPEmail(email, name, otp) {
     subject: 'Your One-Time Password (OTP) for Registration - ValidProfile',
     htmlbody: emailContent
   };
+
+  // MOCK MODE: If no API key is provided, log to console and return success
+  if (!ZEPTOMAIL_API_KEY) {
+    console.log('================================================================');
+    console.log('📧 [MOCK EMAIL SERVICE] API Key missing, skipping actual send.');
+    console.log(`To: ${name} <${email}>`);
+    console.log(`Subject: Your One-Time Password (OTP) for Registration - ValidProfile`);
+    console.log(`OTP: ${otp}`);
+    console.log('================================================================');
+
+    return {
+      success: true,
+      message: 'OTP email sent successfully (MOCK)',
+      data: { mock: true }
+    };
+  }
 
   try {
     const response = await fetch(ZEPTOMAIL_API_URL, {
@@ -96,6 +112,22 @@ export async function sendEmail(email, name, subject, htmlContent) {
     subject: subject,
     htmlbody: htmlContent
   };
+
+  // MOCK MODE: If no API key is provided, log to console and return success
+  if (!ZEPTOMAIL_API_KEY) {
+    console.log('================================================================');
+    console.log('📧 [MOCK EMAIL SERVICE] API Key missing, skipping actual send.');
+    console.log(`To: ${name} <${email}>`);
+    console.log(`Subject: ${subject}`);
+    console.log('Content Preview:', htmlContent.substring(0, 100) + '...');
+    console.log('================================================================');
+
+    return {
+      success: true,
+      message: 'Email sent successfully (MOCK)',
+      data: { mock: true }
+    };
+  }
 
   try {
     const response = await fetch(ZEPTOMAIL_API_URL, {

@@ -113,8 +113,8 @@ export async function createOrganizationWithAdmin(organizationName, email, phone
     status: 'active',
     is_active: false,
     is_subscribed: false,
-    created_at: new Date(),
-    updated_at: new Date()
+    createdAt: new Date(),
+    updatedAt: new Date()
   };
 
   // Track what has been created for cleanup if needed
@@ -670,7 +670,7 @@ export async function updateAdminCredits(organizationId, payload) {
   // Update organization activation/subscription status
   const orgUpdatePayload = {
     is_active: true,
-    updated_at: new Date(),
+    updatedAt: new Date(),
   };
 
   // Only update subscription status if payment is explicitly done
@@ -763,7 +763,7 @@ export async function activateAdmin(organizationId) {
     { id: adminUser.id },
     {
       status: 'active',
-      updated_at: new Date(),
+      updatedAt: new Date(),
     }
   );
 
@@ -773,7 +773,7 @@ export async function activateAdmin(organizationId) {
     {
       is_active: true,
       is_subscribed: true,
-      updated_at: new Date(),
+      updatedAt: new Date(),
     }
   );
 

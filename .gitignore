@@ -1,0 +1,23 @@
+# Node dependencies
+node_modules/
+
+# Environment files
+# .env
+# .env.*
+
+# SSH keys (never commit these)
+.ssh/
+*.pem
+*.key
+*.pub
+
+# OS / Editor junk
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
