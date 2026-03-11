@@ -54,3 +54,6 @@ The API documentation is available via Swagger UI.
 *   **URL**: [`http://localhost:5000/api-docs`](http://localhost:5000/api-docs)
 
 Visit this URL in your browser after starting the server to explore and test the API endpoints.
+## 🤝 Contributing
+
+Contributions are welcome! Please follow the Pull Request workflow to suggest changes.
