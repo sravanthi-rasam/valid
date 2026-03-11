@@ -1,0 +1,49 @@
+Checking database: auth_db
+
+--- SHOW CREATE TABLE users ---
+CREATE TABLE `users` (
+  `id` varchar(36) NOT NULL,
+  `username` varchar(255) NOT NULL,
+  `email` varchar(255) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `name` varchar(255) NOT NULL,
+  `phone_number` varchar(50) DEFAULT NULL,
+  `company_name` varchar(255) DEFAULT NULL,
+  `user_type` varchar(50) NOT NULL,
+  `client_id` varchar(36) DEFAULT NULL,
+  `vendor_id` varchar(36) DEFAULT NULL,
+  `parent_user_id` varchar(36) DEFAULT NULL,
+  `status` varchar(50) DEFAULT 'active',
+  `token_version` int DEFAULT '1',
+  `failed_login_attempts` int DEFAULT '0',
+  `locked_until` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_email` (`email`),
+  KEY `idx_user_type` (`user_type`),
+  KEY `idx_status` (`status`),
+  KEY `idx_client_id` (`client_id`),
+  KEY `idx_vendor_id` (`vendor_id`),
+  KEY `idx_parent_user_id` (`parent_user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+
+--- SHOW CREATE TABLE roles ---
+CREATE TABLE `roles` (
+  `id` varchar(36) NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `scope_type` varchar(50) DEFAULT NULL,
+  `client_id` varchar(36) DEFAULT NULL,
+  `description` text,
+  `status` varchar(50) DEFAULT 'Active',
+  `meta` text,
+  `permissions` json DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_name` (`name`),
+  KEY `idx_name` (`name`),
+  KEY `idx_scope_type` (`scope_type`),
+  KEY `idx_client_id` (`client_id`),
+  KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
